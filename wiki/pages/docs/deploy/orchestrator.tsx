@@ -29,6 +29,7 @@ export default function OrchestratorPage(): React.ReactElement {
           </thead>
           <tbody>
             <tr><td><code>static</code></td><td>Smart IaC → build → S3 sync → CloudFront invalidate</td></tr>
+            <tr><td><code>lambda</code></td><td>Build &rarr; check the artifact zip exists &rarr; tofu apply (the stack ships the code) &rarr; compare the live function{"'"}s CodeSha256 with the zip</td></tr>
             <tr><td><code>service</code></td><td>Containerized build/push → ECS Fargate rollout</td></tr>
             <tr><td><code>desktop</code></td><td>Signed desktop installers + an updater manifest</td></tr>
             <tr><td><code>game-publisher</code></td><td>Game build / publish pipeline</td></tr>

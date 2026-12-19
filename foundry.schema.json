@@ -388,8 +388,8 @@
       "required": ["strategy"],
       "properties": {
         "strategy": {
-          "description": "How this service is deployed — the single selector the orchestrator dispatches on (absorbs the former foundry-ops 'kind'). 'service' = containerized (ECS Fargate), 'static' = S3/CDN static hosting (SPA/site), 'desktop' = Tauri desktop release (signed installers + updater manifest), 'game-publisher' = UE5 game build/publish, 'none' = not deployed (libraries/packages).",
-          "enum": ["service", "static", "desktop", "game-publisher", "none"]
+          "description": "How this service is deployed — the single selector the orchestrator dispatches on (absorbs the former foundry-ops 'kind'). 'service' = containerized (ECS Fargate), 'static' = S3/CDN static hosting (SPA/site), 'lambda' = bundled AWS Lambda + its own OpenTofu stack (multi-repo ops path only), 'desktop' = Tauri desktop release (signed installers + updater manifest), 'game-publisher' = UE5 game build/publish, 'none' = not deployed (libraries/packages).",
+          "enum": ["service", "static", "lambda", "desktop", "game-publisher", "none"]
         },
         "dockerfile": {
           "description": "Path to Dockerfile relative to repo root. Convention: apps/{kind}/{name}/Dockerfile.",

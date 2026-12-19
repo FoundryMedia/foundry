@@ -126,3 +126,19 @@ def test_unknown_service_key_still_rejected(validator: Draft7Validator) -> None:
         "services": {"api": {"definitelyNotAField": 1}},
     }
     assert _errors(validator, doc) != []
+
+
+def _deploy_doc(strategy: str) -> dict:
+    return {
+        "schemaVersion": "0.7.0",
+        "name": "acme-ops",
+        "services": {"hooks": {"deploy": {"strategy": strategy}}},
+    }
+
+
+def test_lambda_strategy_validates(validator: Draft7Validator) -> None:
+    assert _errors(validator, _deploy_doc("lambda")) == []
+
+
+def test_unknown_strategy_rejected(validator: Draft7Validator) -> None:
+    assert _errors(validator, _deploy_doc("lambdaa")) != []

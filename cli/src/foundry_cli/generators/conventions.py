@@ -405,6 +405,28 @@ def resolve_deployment_profile(
     )
 
 
+def reject_lambda_services(manifest_data: dict[str, Any]) -> None:
+    """Refuse ``lambda`` services on the monorepo (single-repo) generators.
+
+    ``lambda`` is a multi-repo (ops repo) strategy only. The monorepo pipeline,
+    scripts and tfvars generators fork on ``service`` / ``static`` and would
+    silently treat a lambda service as an ECS container service, so they call
+    this at generation time. ``callers`` and ``static-iac`` never do.
+    """
+    raw_services = manifest_data.get("services", {})
+    if not isinstance(raw_services, dict):
+        return
+    for name, raw_svc in raw_services.items():
+        if not isinstance(raw_svc, dict):
+            continue
+        if ServiceConfig.from_dict(raw_svc).effective_strategy == "lambda":
+            raise ValueError(
+                f"Service '{name}' uses deploy strategy 'lambda', which is supported on the "
+                "multi-repo (ops repo) path only. Use 'foundry generate callers' with an ops "
+                "repo, or pick another strategy."
+            )
+
+
 def resolve_all_profiles(
     manifest_data: dict[str, Any],
 ) -> dict[str, DeploymentProfile]:
@@ -421,6 +443,8 @@ def resolve_all_profiles(
     Returns:
         Dict mapping service name to ``DeploymentProfile``.
     """
+    reject_lambda_services(manifest_data)
+
     # Parse structure
     raw_structure = manifest_data.get("structure", {})
     structure = StructureConfig.from_dict(raw_structure) if isinstance(raw_structure, dict) else StructureConfig()
@@ -458,6 +482,7 @@ def resolve_all_profiles(
 
 __all__ = [
     "DeploymentProfile",
+    "reject_lambda_services",
     "resolve_all_profiles",
     "resolve_deployment_profile",
 ]

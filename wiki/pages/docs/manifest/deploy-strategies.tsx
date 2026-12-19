@@ -21,6 +21,7 @@ export default function DeployStrategiesPage(): React.ReactElement {
           <tbody>
             <tr><td><code>service</code></td><td>Containerized — ECS Fargate</td></tr>
             <tr><td><code>static</code></td><td>S3 / CDN static hosting (SPA or static site)</td></tr>
+            <tr><td><code>lambda</code></td><td>Bundled AWS Lambda plus its own OpenTofu stack (HTTP API, optional table and domain). Multi-repo (ops repo) path only. Deployed on push: build the bundle, apply the stack, verify the live code hash.</td></tr>
             <tr><td><code>desktop</code></td><td>Tauri desktop release — signed installers + updater manifest</td></tr>
             <tr><td><code>game-publisher</code></td><td>Game build / publish</td></tr>
             <tr><td><code>none</code></td><td>Not deployed (libraries / packages)</td></tr>

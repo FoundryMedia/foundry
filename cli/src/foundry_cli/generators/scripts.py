@@ -20,6 +20,7 @@ from pathlib import Path
 from typing import Any
 
 from foundry_cli.core.project.manifest import ProjectManifest
+from foundry_cli.generators.conventions import reject_lambda_services
 
 # ── Header for all generated files ───────────────────────────────────────
 
@@ -44,6 +45,8 @@ def generate_scripts(manifest: ProjectManifest, output_dir: Path, *, clean: bool
     Returns:
         List of all generated file paths.
     """
+    reject_lambda_services(manifest.data)
+
     schema_version = manifest.data.get("schemaVersion", "0.3.0")
     header = _HEADER.format(schema_version=schema_version)
 

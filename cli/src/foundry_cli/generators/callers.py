@@ -9,7 +9,7 @@ THE EXTENSION POINT — ``STRATEGY_REGISTRY``. Each ``deploy.strategy`` maps to 
 ``StrategyHandler`` describing how its caller is generated: which ops reusable it
 targets, whether the handler is the single-runner orchestrator or a matrix build,
 the trigger model, and an optional PR-verify reusable. To support a new deploy
-target (lambda, app-store, …) add a registry row + the matching ops reusable. A
+target (app-store, …) add a registry row + the matching ops reusable. A
 new *build framework* under an existing target usually needs no change here:
 ``static`` takes any web framework via ``buildCommand`` and ``service`` any
 container via ``Dockerfile`` (single-runner targets are framework-agnostic);
@@ -47,6 +47,10 @@ class StrategyHandler:
 # Strategies absent here (none/library) are not deployed and get no caller.
 STRATEGY_REGISTRY: dict[str, StrategyHandler] = {
     "static": StrategyHandler(
+        workflow="deploy.yml", target="orchestrator", trigger="push",
+    ),
+    # Bundled Lambda + its own OpenTofu stack; ops orchestrator, deployed on push like static.
+    "lambda": StrategyHandler(
         workflow="deploy.yml", target="orchestrator", trigger="push",
     ),
     "service": StrategyHandler(
