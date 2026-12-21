@@ -35,11 +35,17 @@ manifest: platform ``ci.state`` (bucket/region for remote state) + per-service
 ``deploy.iac`` (domain, hostedZoneId, region, bucket, stateKey, spaFallback,
 wwwDomain, roleName) + the service's ``repository``.
 
-Pure data -> {filename: content}. No I/O here; the command layer writes files.
+Pure data -> {filename: content}. No I/O here; the command layer writes files
+and hands in ``lookup_oidc_sub_prefix`` (the one function below that calls out,
+to ``gh``) so the role trusts the OIDC subject the repo really presents.
 """
 
 from __future__ import annotations
 
+import json
+import re
+import subprocess
+from collections.abc import Callable
 from dataclasses import dataclass
 
 from foundry_cli.core.project.manifest import ProjectManifest
@@ -68,10 +74,68 @@ class StaticSiteSpec:
     oidc_subjects: tuple[str, ...]  # GitHub OIDC sub claims trusted by the role
     csp_report_only: str            # optional Content-Security-Policy (Report-Only); "" = safe headers only
     extra_providers: tuple[tuple[str, str, str], ...]  # (name, source, version) added to required_providers
+    # Where oidc_subjects came from: "manifest" (deploy.iac.oidcSubjects),
+    # "github" (the repo's own OIDC subject setting) or "default" (name form,
+    # nobody was asked or the lookup gave no answer).
+    oidc_subject_source: str = "default"
+
+
+SubPrefixLookup = Callable[[str], "str | None"]
+
+
+def lookup_oidc_sub_prefix(repo: str) -> str | None:
+    """Ask GitHub which ``sub`` prefix this repo's Actions tokens carry.
+
+    A repo created with ``use_immutable_subject`` presents
+    ``repo:<owner>@<owner-id>/<repo>@<repo-id>:...`` and never the name-only
+    ``repo:<owner>/<repo>:...``; a role that trusts the name form is then
+    denied at ``sts:AssumeRoleWithWebIdentity`` on the first deploy. GitHub
+    returns the exact prefix, so nothing is assembled here.
+
+    Returns None when there is no usable answer (no ``gh``, not signed in, no
+    access, a customized claim template): the caller falls back to the name
+    form and says so. Never raises.
+    """
+    try:
+        proc = subprocess.run(
+            ["gh", "api", f"repos/{repo}/actions/oidc/customization/sub"],
+            capture_output=True, text=True, timeout=20,
+        )
+    except (OSError, subprocess.SubprocessError):
+        return None
+    if proc.returncode != 0:
+        return None
+    try:
+        data = json.loads(proc.stdout)
+    except ValueError:
+        return None
+    if not isinstance(data, dict) or data.get("use_default") is not True:
+        # A custom claim template does not end in ":ref:refs/heads/<branch>";
+        # that repo sets deploy.iac.oidcSubjects by hand.
+        return None
+    prefix = data.get("sub_claim_prefix")
+    return prefix if isinstance(prefix, str) and prefix else None
+
+
+_ID_SUFFIX = re.compile(r"@\d+$")
+
+
+def _sub_prefix_names_repo(prefix: str, repo: str) -> bool:
+    """True when ``prefix`` is ``repo:<owner>[@id]/<name>[@id]`` for ``repo``."""
+    if not prefix.startswith("repo:"):
+        return False
+    parts = prefix[len("repo:"):].split("/")
+    if len(parts) != 2:
+        return False
+    named = "/".join(_ID_SUFFIX.sub("", p) for p in parts)
+    return named.lower() == repo.lower()
 
 
 def resolve_spec(
-    manifest: ProjectManifest, service_name: str, env: str = "prod"
+    manifest: ProjectManifest,
+    service_name: str,
+    env: str = "prod",
+    sub_prefix_lookup: SubPrefixLookup | None = None,
 ) -> StaticSiteSpec:
     """Resolve a service's static-site spec from the central manifest.
 
@@ -129,7 +193,29 @@ def resolve_spec(
     # scoped to the deploy branch's ref by default — NOT repo:*:* (any branch/PR
     # of the repo could assume it). Override via deploy.iac.oidcSubjects for
     # repos that need more (e.g. an environment:* subject).
-    subjects = tuple(iac.get("oidcSubjects") or [f"repo:{repo}:ref:refs/heads/{branch}"])
+    #
+    # The default subject uses the prefix GitHub reports for the repo when a
+    # lookup is given: a repo on the immutable subject form presents
+    # repo:<owner>@<id>/<repo>@<id>:..., and a role trusting the name form is
+    # denied. A name-form repo reports repo:<owner>/<repo>, so its output is
+    # byte-identical with or without the lookup.
+    subject_source = "default"
+    if iac.get("oidcSubjects"):
+        subjects = tuple(iac["oidcSubjects"])
+        subject_source = "manifest"
+    else:
+        prefix = f"repo:{repo}"
+        reported = sub_prefix_lookup(repo) if sub_prefix_lookup else None
+        if reported:
+            if not _sub_prefix_names_repo(reported, repo):
+                raise ValueError(
+                    f"GitHub reports OIDC subject prefix '{reported}' for "
+                    f"'{repo}', which does not name that repository. Check the "
+                    "service's 'repository', or set deploy.iac.oidcSubjects."
+                )
+            prefix = reported
+            subject_source = "github"
+        subjects = (f"{prefix}:ref:refs/heads/{branch}",)
 
     return StaticSiteSpec(
         service=service_name,
@@ -160,6 +246,7 @@ def resolve_spec(
             (p["name"], p["source"], p.get("version", ""))
             for p in (iac.get("extraProviders") or [])
         ),
+        oidc_subject_source=subject_source,
     )
 
 
@@ -911,7 +998,10 @@ function handler(event) {
 
 
 def generate_static_iac(
-    manifest: ProjectManifest, service_name: str, env: str = "prod"
+    manifest: ProjectManifest,
+    service_name: str,
+    env: str = "prod",
+    sub_prefix_lookup: SubPrefixLookup | None = None,
 ) -> tuple[StaticSiteSpec, dict[str, str]]:
     """Generate the full stack. Returns (spec, {filename: content}).
 
@@ -921,7 +1011,7 @@ def generate_static_iac(
     (verified empirically). With www_domain unset the function resource is
     count-gated off and the template is inert.
     """
-    spec = resolve_spec(manifest, service_name, env)
+    spec = resolve_spec(manifest, service_name, env, sub_prefix_lookup)
     files = {
         "backend.tf": render_backend(spec),
         "providers.tf": render_providers(spec),

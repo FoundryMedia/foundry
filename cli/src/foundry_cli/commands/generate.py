@@ -204,7 +204,10 @@ def static_iac(
     deploy.iac.stackPath. Re-run to regenerate — manual edits are overwritten.
     """
     from foundry_cli.core.project.manifest import load_manifest_from_path
-    from foundry_cli.generators.static_iac import generate_static_iac
+    from foundry_cli.generators.static_iac import (
+        generate_static_iac,
+        lookup_oidc_sub_prefix,
+    )
 
     root = ctx.obj["directory"]
     mp = Path(manifest_path) if manifest_path else root / "platform.json"
@@ -217,9 +220,22 @@ def static_iac(
 
     manifest = load_manifest_from_path(mp)
     try:
-        spec, files = generate_static_iac(manifest, service_name, env_name)
+        spec, files = generate_static_iac(
+            manifest, service_name, env_name, lookup_oidc_sub_prefix
+        )
     except ValueError as e:
         raise FoundryError(str(e)) from e
+    if spec.oidc_subject_source == "default":
+        # No answer from GitHub is not "the name form is right": a repo on the
+        # immutable subject form would be denied at its first OIDC deploy.
+        click.echo(click.style(
+            f"Note: could not read {spec.repo}'s OIDC subject setting from "
+            f"GitHub (gh missing, not signed in, or no access). Trusting "
+            f"{spec.oidc_subjects[0]}. Check with: gh api repos/{spec.repo}"
+            "/actions/oidc/customization/sub - if use_immutable_subject is "
+            "true, set deploy.iac.oidcSubjects or re-run signed in.",
+            fg="yellow",
+        ))
 
     # stackPath must stay inside the checkout (it comes from the manifest, but
     # the generator writes wherever it says — refuse absolute/.. escapes).
