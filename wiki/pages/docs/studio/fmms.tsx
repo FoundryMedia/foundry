@@ -109,14 +109,14 @@ export default function FmmsCommandPage(): React.ReactElement {
             <tr><td><code>--teams</code></td><td>Team count. Default: <code>1</code>.</td></tr>
             <tr><td><code>--team-size</code></td><td>Players per team. Default: <code>1</code>.</td></tr>
             <tr><td><code>--max-party</code></td><td>Maximum party size (no larger than the team size).</td></tr>
-            <tr><td><code>--region</code></td><td>Allowed region code. Repeat the flag for more than one; on update the list you pass replaces the old one.</td></tr>
+            <tr><td><code>--region</code></td><td>Allowed region code. Repeat the flag for more than one (more than one region needs the Studio plan); on update the list you pass replaces the old one.</td></tr>
             <tr><td><code>--region-mode</code></td><td><code>any</code>, <code>allowlist</code> or <code>player-selected</code>.</td></tr>
             <tr><td><code>--max-latency</code></td><td>Region latency gate, in milliseconds.</td></tr>
             <tr><td><code>--skill-attr</code></td><td>Ticket attribute that carries skill. Default: <code>skill</code>.</td></tr>
             <tr><td><code>--skill-spread</code></td><td>Maximum skill spread within a match.</td></tr>
             <tr><td><code>--latency-attr</code></td><td>Ticket attribute that carries latency. Default: <code>latencyMs</code>.</td></tr>
             <tr><td><code>--latency-max</code></td><td>Maximum latency within a match, in milliseconds.</td></tr>
-            <tr><td><code>--server-build</code></td><td>The id of the FCM server build that matches run.</td></tr>
+            <tr><td><code>--server-build</code></td><td>The id of one of your server builds. Its security scan must be CLEAN. It ties the queue to the game&apos;s fleet; the build matches run is the one last promoted in the console, so promote a new build to change it.</td></tr>
             <tr><td><code>--model</code></td><td>A queue model JSON file. Flags override it.</td></tr>
             <tr><td><code>--game</code></td><td>Game slug. Default: the project&apos;s <code>gameId</code>. On update, it narrows the lookup of <code>KEY</code>.</td></tr>
           </tbody>

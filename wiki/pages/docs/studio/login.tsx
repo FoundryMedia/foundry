@@ -55,13 +55,14 @@ foundry logout`}</code></pre>
             <tr><th>Scope</th><th>Commands</th></tr>
           </thead>
           <tbody>
-            <tr><td><code>publish</code></td><td><code>games create</code>, <code>games list</code>, <code>fcm push</code>, <code>fcm publish</code>, <code>fcm channel set</code>, <code>fcm channel unset</code></td></tr>
+            <tr><td><code>publish</code></td><td><code>games list</code>, <code>fcm push</code>, <code>fcm publish</code>, <code>fcm channel set</code>, <code>fcm channel unset</code></td></tr>
             <tr><td><code>fmms:queues</code></td><td><code>fmms queues</code>, <code>fmms queue list</code> / <code>show</code> / <code>create</code> / <code>update</code> / <code>delete</code></td></tr>
             <tr><td><code>fcg:capacity</code></td><td><code>fcg capacity show</code> / <code>set</code>, <code>fcg footprint</code></td></tr>
           </tbody>
         </table>
         <p>These still need an interactive login, and fail in CI mode:</p>
         <ul>
+          <li><code>games create</code></li>
           <li><code>fmms submit</code>, <code>status</code>, <code>connect</code>, <code>cancel</code>, <code>play</code></li>
           <li><code>keys register</code>, <code>keys list</code>, and <code>keys generate</code> (unless you pass <code>--no-register</code>)</li>
         </ul>

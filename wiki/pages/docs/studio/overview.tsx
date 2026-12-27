@@ -42,15 +42,21 @@ export default function StudioOverviewPage(): React.ReactElement {
             <pre><code>foundry fcm push --type server --version 0.1.0 --image-tag goo-crew-server:0.1.0 dist/goo-crew-server-0.1.0.tar</code></pre>
           </li>
           <li>
+            Wait for the security scan. Every upload is scanned, and until the build shows
+            CLEAN in the web console it cannot be promoted or named by a queue.
+          </li>
+          <li>
             Promote the build to your fleet. There is no CLI command for this: in the web console,
-            on the build, press Promote. You must be signed in as the account that uploaded it.
-            While your organization is new, Foundry reviews each promotion before it rolls out.
+            on the build, press Promote. You must be signed in as the account that uploaded it
+            (for an upload made with an API key, the organization&apos;s owner). While your
+            organization is new, Foundry reviews each promotion before it rolls out. The promoted
+            build is the one matches run.
           </li>
           <li>
             Create a queue that names the server build (
             <a href="/docs/studio/fmms">foundry fmms queue</a>). A queue with no server build
             cannot place a match:
-            <pre><code>foundry fmms queue create --display-name &quot;Goo Crew 4v4&quot; --mode-slug 4v4 --teams 2 --team-size 4 --server-build &lt;build-id&gt;</code></pre>
+            <pre><code>foundry fmms queue create --display-name &quot;Goo Crew 1v1&quot; --mode-slug 1v1 --teams 2 --team-size 1 --server-build &lt;build-id&gt;</code></pre>
           </li>
           <li>
             Create your signing key (<a href="/docs/studio/keys">foundry keys</a>):
@@ -64,13 +70,24 @@ foundry fcm publish Saved/StagedBuilds/Windows --version 0.1.0`}</code></pre>
           </li>
           <li>
             Test a match (<a href="/docs/studio/fmms">foundry fmms</a>). By default a match needs a
-            full roster; a queue&apos;s <code>--min-players</code> lowers the number needed to
-            start one:
+            full roster, so the 1v1 queue above needs two players; a queue&apos;s{" "}
+            <code>--min-players</code> lowers the number needed to start one. Each player must be
+            a member of the game&apos;s team and must hold a license for the game, the owner
+            included: press Get game in the Foundry launcher first. A server that starts from
+            idle takes several minutes, so give the wait room:
             <pre><code>{`foundry fmms submit <queue-id>
-foundry fmms status <ticket-id> --wait
+foundry fmms status <ticket-id> --wait --timeout 600
 foundry fmms connect <ticket-id> --wait`}</code></pre>
           </li>
         </ol>
+
+        <h2>Your server must exit</h2>
+        <p>
+          Foundry does not stop a server because a match ended. It stops, and stops counting as
+          usage, when the server process exits. End the process when the match is over and the
+          players have left. The{" "}
+          <a href="https://github.com/FoundryMedia/fsdk-unreal">Unreal plugin guide</a> shows how.
+        </p>
 
         <h2>Next</h2>
         <ul>

@@ -7,8 +7,9 @@ export default function GamesCommandPage(): React.ReactElement {
         <h1>foundry games</h1>
         <p>
           Register and list your games. Registering is the first step of shipping: builds, hosting,
-          matchmaking queues and players all belong to a game. Both subcommands work with an
-          interactive login or an API key with the <code>publish</code> scope.
+          matchmaking queues and players all belong to a game. <code>create</code> needs an
+          interactive login (<code>foundry login</code>); an API key is refused.{" "}
+          <code>list</code> works with a login or an API key with the <code>publish</code> scope.
         </p>
 
         <h2>Subcommands</h2>

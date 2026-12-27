@@ -40,7 +40,7 @@ export default function KeysCommandPage(): React.ReactElement {
             <tr><th>Flag</th><th>Description</th></tr>
           </thead>
           <tbody>
-            <tr><td><code>--force</code></td><td>Overwrite an existing local key. The old one is lost.</td></tr>
+            <tr><td><code>--force</code></td><td>Overwrite an existing local key. The old one is lost for good.</td></tr>
             <tr><td><code>--register / --no-register</code></td><td>Also register the new public key with Foundry. Default: register.</td></tr>
           </tbody>
         </table>
@@ -48,6 +48,13 @@ export default function KeysCommandPage(): React.ReactElement {
           If a key already exists, <code>generate</code> refuses without <code>--force</code>. If
           that key is just not registered yet, run <code>foundry keys register</code> instead. After
           registration, installed launchers trust the key within about 5 minutes.
+        </p>
+        <p>
+          Do not use <code>--force</code> on a game that is already published unless you mean to
+          replace its key. <code>fcm publish</code> and <code>fcm channel</code> refuse to sign
+          when the local key differs from the one that signed the live release, so losing the old
+          key stops you releasing that game from the CLI. Back up{" "}
+          <code>~/.foundry/keys/signing.json</code> first, and contact support if the key is gone.
         </p>
 
         <h2>Examples</h2>

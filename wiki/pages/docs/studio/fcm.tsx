@@ -81,7 +81,8 @@ export default function FcmCommandPage(): React.ReactElement {
         </table>
         <p>
           If the live manifest is signed by a different key from your local one, the command stops
-          rather than publish a release that launchers would reject.
+          rather than publish a release that launchers would reject. Restore the key that signed
+          the live release (see <a href="/docs/studio/keys">foundry keys</a>), or contact support.
         </p>
 
         <h2>fcm releases</h2>

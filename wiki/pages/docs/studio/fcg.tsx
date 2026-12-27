@@ -10,6 +10,11 @@ export default function FcgCommandPage(): React.ReactElement {
           commands work with an interactive login or an API key with the <code>fcg:capacity</code>{" "}
           scope.
         </p>
+        <p>
+          <code>footprint</code>, <code>--ready-servers</code>, <code>--idle-shutdown</code>,{" "}
+          <code>--budget</code> and <code>--no-budget</code> need a CLI newer than 0.18.0. Run{" "}
+          <code>foundry --version</code> to see yours.
+        </p>
 
         <h2>Subcommands</h2>
         <table>
@@ -58,7 +63,7 @@ export default function FcgCommandPage(): React.ReactElement {
           <tbody>
             <tr><td><code>--game</code></td><td>Game slug or FRN. Default: the project&apos;s <code>gameId</code>.</td></tr>
             <tr><td><code>--warm</code></td><td>Warm (always-on) server count. 1 is included per game (<code>0</code> turns it off); more needs a paid plan.</td></tr>
-            <tr><td><code>--max-burst</code></td><td>Burst ceiling: maximum concurrent servers, within the platform ceiling.</td></tr>
+            <tr><td><code>--max-burst</code></td><td>Burst ceiling: maximum concurrent servers, within the platform ceiling. The ceiling is 0 until the game has a promoted server build.</td></tr>
             <tr><td><code>--clear-max-burst</code></td><td>Return the burst ceiling to the platform default. Not with <code>--max-burst</code>.</td></tr>
             <tr><td><code>--ready-servers</code></td><td>Spare servers kept free while players are online: 0 or more, within the platform ceiling.</td></tr>
             <tr><td><code>--idle-shutdown MINUTES</code></td><td>Minutes an empty server stays up before it shuts down: 5 to 60.</td></tr>
@@ -68,7 +73,7 @@ export default function FcgCommandPage(): React.ReactElement {
         </table>
         <p>
           With the included warm server turned off, the first match after an idle period waits
-          about 10 minutes for a server to boot.
+          several minutes for a server to start.
         </p>
         <p>
           <code>capacity show</code> also reports the budget state. At <code>REACHED</code>, no new
@@ -79,9 +84,12 @@ export default function FcgCommandPage(): React.ReactElement {
 
         <h2>Examples</h2>
         <pre><code>{`foundry fcg capacity show --game goo-crew
-foundry fcg capacity set --game goo-crew --max-burst 5 --idle-shutdown 10
-foundry fcg capacity set --game goo-crew --budget 50
+foundry fcg capacity set --game goo-crew --max-burst 5
 foundry fcg capacity set --game goo-crew --warm 0
+
+# CLI newer than 0.18.0
+foundry fcg capacity set --game goo-crew --idle-shutdown 10
+foundry fcg capacity set --game goo-crew --budget 50
 foundry fcg footprint --game goo-crew`}</code></pre>
       </div>
     </WikiLayout>
