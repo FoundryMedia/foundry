@@ -6,7 +6,7 @@ Shows the status of external tools that Foundry orchestrates:
 - **GitHub CLI** — authentication, user
 - **OpenTofu** — version (if installed)
 
-Foundry never stores credentials.  It reads from whatever the developer
+``foundry config`` stores none of their credentials.  It reads whatever the developer
 has configured locally (``aws configure``, ``gh auth login``, env vars).
 
 Examples::
@@ -45,7 +45,7 @@ from foundry_cli.core.project.manifest import load_manifest_from_path
 def config(ctx: click.Context, show: bool) -> None:
     """Display Foundry toolchain status and project configuration.
 
-    Foundry orchestrates external tools — it never stores credentials.
+    This command stores none of the external tools' credentials.
     This command shows what's detected from your local environment.
     """
     if show or ctx.invoked_subcommand is None:
