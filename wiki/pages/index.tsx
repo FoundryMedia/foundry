@@ -63,7 +63,7 @@ export default function HomePage(): React.ReactElement {
         <FeatureCard
           icon={SquareTerminal}
           title="CLI Reference"
-          description="init, generate, run, sync, db, github, config, alias — what each command actually does."
+          description="init, generate, run, sync, db, config, alias, login, games, package, fcm, fmms, fcg, keys — what each command actually does."
           href="/docs/cli/overview"
         />
         <FeatureCard

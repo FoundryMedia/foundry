@@ -18,6 +18,19 @@ export const NAV_SECTIONS: NavSection[] = [
     ],
   },
   {
+    title: "Game Studios",
+    items: [
+      { label: "Overview", href: "/docs/studio/overview" },
+      { label: "foundry login", href: "/docs/studio/login" },
+      { label: "foundry games", href: "/docs/studio/games" },
+      { label: "foundry package", href: "/docs/studio/package" },
+      { label: "foundry fcm", href: "/docs/studio/fcm" },
+      { label: "foundry fmms", href: "/docs/studio/fmms" },
+      { label: "foundry fcg", href: "/docs/studio/fcg" },
+      { label: "foundry keys", href: "/docs/studio/keys" },
+    ],
+  },
+  {
     title: "Concepts",
     items: [
       { label: "Platform Philosophy", href: "/docs/concepts/philosophy" },
@@ -46,7 +59,6 @@ export const NAV_SECTIONS: NavSection[] = [
       { label: "foundry sync", href: "/docs/cli/sync" },
       { label: "foundry run", href: "/docs/cli/run" },
       { label: "foundry db", href: "/docs/cli/db" },
-      { label: "foundry github", href: "/docs/cli/github" },
       { label: "foundry config", href: "/docs/cli/config" },
       { label: "foundry alias", href: "/docs/cli/alias" },
     ],

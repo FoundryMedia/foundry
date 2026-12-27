@@ -34,15 +34,9 @@ Prefix:         mp
 Satellites:     mp-api-lib, mp-billing-service, ...`}</code></pre>
         <p>
           Test discovery against the live org with{" "}
-          <a href="/docs/cli/github">foundry github discover</a>, which reads{" "}
+          <a href="/docs/cli/config">foundry config discover</a>, which reads{" "}
           <code>github.organization</code> and the prefix from the manifest.
         </p>
-
-        <blockquote>
-          Note on the CLI: <code>foundry github discover</code> reads the new <code>github</code>{" "}
-          block, while the older <code>foundry config discover</code> still reads the deprecated{" "}
-          <code>ecosystem</code> block. Prefer <code>github</code> in new manifests.
-        </blockquote>
 
         <h2>Example</h2>
         <pre><code>{`"github": {

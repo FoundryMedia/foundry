@@ -6,9 +6,11 @@ export default function ConfigCommandPage(): React.ReactElement {
       <div className="prose-wiki max-w-3xl">
         <h1>foundry config</h1>
         <p>
-          Display the status of the external tools Foundry orchestrates and the current project.
-          Foundry never stores credentials — it reads whatever you have configured locally
-          (<code>aws configure</code>, <code>gh auth login</code>, env vars).
+          Display the status of the external tools Foundry orchestrates and the current project.{" "}
+          <code>foundry config</code> stores none of their credentials: it reads whatever you have
+          configured locally (<code>aws configure</code>, <code>gh auth login</code>, env vars).
+          Separately, <a href="/docs/studio/login"><code>foundry login</code></a> keeps a Foundry
+          session (refresh token only) in <code>~/.foundry/credentials.json</code>.
         </p>
 
         <h2>Usage</h2>
@@ -34,11 +36,6 @@ foundry config discover      # discover platform repos in a GitHub org`}</code><
           by <code>&#123;prefix&#125;-*</code>. Pass <code>--org</code> and <code>--prefix</code>,
           or run inside a project to read them from the manifest.
         </p>
-        <blockquote>
-          <code>config discover</code> reads the deprecated <code>ecosystem</code> block, whereas{" "}
-          <a href="/docs/cli/github"><code>foundry github discover</code></a> reads the current{" "}
-          <code>github</code> block. Prefer the latter.
-        </blockquote>
       </div>
     </WikiLayout>
   );

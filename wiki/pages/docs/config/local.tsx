@@ -13,22 +13,17 @@ export default function LocalConfigPage(): React.ReactElement {
         </p>
 
         <blockquote>
-          Foundry only creates this file when you ask it to (for example,{" "}
-          <code>foundry github auth --save</code>). Otherwise create it yourself when you need it.
+          For a platform project, create this file yourself when you need it.
         </blockquote>
 
         <h2>What goes here</h2>
         <ul>
-          <li>A GitHub token (<code>github.token</code>) for cross-repo discovery</li>
           <li>Per-service SSH tunnel settings used by <a href="/docs/cli/db"><code>foundry db</code></a></li>
           <li>Personal overrides you don{"'"}t want to share with the team</li>
         </ul>
 
         <h2>Example</h2>
         <pre><code>{`# .foundry/config.yml — GITIGNORED
-github:
-  token: ghp_xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
-
 services:
   api:
     sshTunnel:
@@ -218,11 +213,11 @@ FOUNDRY_DEV_TARGET=local`}</code></pre>
           alternative for a one-off subset; profiles are the shareable, committed form.
         </p>
 
-        <h2>GitHub token shortcut</h2>
-        <pre><code>foundry github auth --token ghp_... --save</code></pre>
+        <h2>GitHub token</h2>
         <p>
-          This writes the token into <code>config.yml</code> for you. Alternatively use the{" "}
-          <code>GITHUB_TOKEN</code> environment variable or the GitHub CLI (<code>gh auth login</code>).
+          <a href="/docs/cli/config"><code>foundry config discover</code></a> takes its GitHub token
+          from <code>FOUNDRY_GITHUB_TOKEN</code>, then <code>GITHUB_TOKEN</code>, then the GitHub
+          CLI (<code>gh auth login</code>). It does not read one from <code>config.yml</code>.
         </p>
       </div>
     </WikiLayout>
