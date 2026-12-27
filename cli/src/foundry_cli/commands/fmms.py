@@ -295,13 +295,22 @@ def _apply_flags(model: dict, **flags) -> dict:
         fill["backfill"] = flags["backfill"]
     if fill:
         m["fill"] = fill
+    if flags.get("lobby_only") is not None:
+        m["lobby"] = {"only": flags["lobby_only"]}
     if flags.get("access") is not None:
         m["access"] = str(flags["access"]).lower()
     return m
 
 
-def _model_to_request(model: dict, game_slug: str) -> dict:
+def _check_lobby_backfill(model: dict) -> None:
+    """fid refuses a lobby-only queue that also backfills."""
+    if (model.get("lobby") or {}).get("only") and (model.get("fill") or {}).get("backfill"):
+        raise FoundryError("Lobby-only and backfill can't both be on. Pass --no-backfill or --no-lobby-only.")
+
+
+def _model_to_request(model: dict, game_slug: str, lobby_only: bool | None = None) -> dict:
     """Decompose a queue model into the fid request (rules carries skill/latency/expansions/regions)."""
+    _check_lobby_backfill(model)
     rules = {
         "skill": model.get("skill") or {"attribute": "skill"},
         "latency": model.get("latency") or {"attribute": "latencyMs"},
@@ -309,6 +318,10 @@ def _model_to_request(model: dict, game_slug: str) -> dict:
         "regions": model.get("regions") or {"mode": "any", "allowed": [], "maxLatencyMs": None},
         "fill": model.get("fill") or {"minPlayers": None, "backfill": False},
     }
+    # fid keeps a stored lobby block when the key is missing, so turning it off has to be explicit.
+    lobby_on = bool((model.get("lobby") or {}).get("only"))
+    if lobby_on or lobby_only is False:
+        rules["lobby"] = {"only": lobby_on}
     request = {
         "gameSlug": game_slug,
         "displayName": str(model.get("displayName") or "").strip(),
@@ -351,6 +364,9 @@ def _model_flags(command):
                      help="Minimum total players to START a new match (team shape is the max; 0 = full-fill)."),
         click.option("--backfill/--no-backfill", default=None,
                      help="Join-in-progress: seat searchers into an open, live, not-full match."),
+        click.option("--lobby-only/--no-lobby-only", default=None,
+                     help="Make matches from one complete Steam lobby and nobody else. "
+                          "Needs Steam sign-in with the studio's Steam publisher key."),
         click.option("--access", type=_ACCESS_CHOICE, default=None,
                      help="Private (allowlist) queues only admit players on the queue's allowlist."),
         click.option("--mode-slug", default=None, help="Explicit mode id (create only; derived otherwise)."),
@@ -427,6 +443,8 @@ def queue_show(key, game, as_json) -> None:
     click.echo(
         f"  fill: min {fill.get('minPlayers') or 'full'}  backfill: {'on' if fill.get('backfill') else 'off'}"
     )
+    if (model.get("lobby") or {}).get("only"):
+        click.echo("  lobby-only: on")
     click.echo(f"  waiting: {q.get('queuedCount', 0)}")
 
 
@@ -434,12 +452,12 @@ def queue_show(key, game, as_json) -> None:
 @_model_flags
 def queue_create(**flags) -> None:
     """Create a queue from flags and/or a --model file."""
-    token = auth.access_token(scope=auth.SCOPE_FMMS_QUEUES)
     game = _resolve_game(flags.get("game"))
     model = _apply_flags(_load_model_file(flags.get("model_file")), **flags)
     if not str(model.get("displayName") or "").strip():
         raise FoundryError("--display-name is required (or set displayName in --model).")
-    body = _model_to_request(model, game)
+    body = _model_to_request(model, game, flags.get("lobby_only"))
+    token = auth.access_token(scope=auth.SCOPE_FMMS_QUEUES)
     row = fid.api_request("/v1/fmms/queues", method="POST", token=token, body=body) or {}
     click.echo(
         click.style(f"✓ Queue {row.get('id')}", fg="green", bold=True)
@@ -452,6 +470,9 @@ def queue_create(**flags) -> None:
 @_model_flags
 def queue_update(key, **flags) -> None:
     """Update a queue's model (KEY = name 'game/mode', id, or FRN). Identity is immutable."""
+    file_model = _load_model_file(flags.get("model_file"))
+    # A conflict within the --model file + flags fails before any request; the stored model is checked below.
+    _check_lobby_backfill(_apply_flags(file_model, **flags))
     token = auth.access_token(scope=auth.SCOPE_FMMS_QUEUES)
     q = _find_queue(token, key, game=flags.get("game"))
     # Seed from the queue's CURRENT model, then overlay a --model file, then the individual flags.
@@ -459,10 +480,8 @@ def queue_update(key, **flags) -> None:
     # explicit --access (or a --model file that sets it) may put it on the wire.
     base = dict(q.get("model") or {})
     base.pop("access", None)
-    if flags.get("model_file"):
-        base = {**base, **_load_model_file(flags["model_file"])}
-    model = _apply_flags(base, **flags)
-    body = _model_to_request(model, q.get("gameSlug") or "")
+    model = _apply_flags({**base, **file_model}, **flags)
+    body = _model_to_request(model, q.get("gameSlug") or "", flags.get("lobby_only"))
     row = fid.api_request(f"/v1/fmms/queues/{q['id']}", method="PUT", token=token, body=body) or {}
     click.echo(click.style(f"✓ Updated {row.get('name')}", fg="green", bold=True))
 
